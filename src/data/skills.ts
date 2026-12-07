@@ -1,12 +1,29 @@
-export type SkillGroup = { title: string; items: string[] };
+export type SkillGroup = { title: string; /** IDE file name without extension */ file: string; items: string[] };
+
+/** The stack that gets the large-type treatment in the Skills section. */
+export const primaryStack = [
+  "Flutter",
+  "Dart",
+  "Kotlin",
+  "Android",
+  "Clean Architecture",
+  "GetX",
+  "BLoC",
+  "Dio",
+  "Firebase",
+  "Socket.IO",
+  "Shorebird",
+] as const;
 
 export const skillGroups: SkillGroup[] = [
   {
     title: "Languages",
+    file: "Languages",
     items: ["Dart", "Kotlin", "JavaScript", "PHP", "HTML", "CSS"],
   },
   {
     title: "Mobile Development",
+    file: "Mobile",
     items: [
       "Flutter",
       "Native Android",
@@ -18,7 +35,8 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Architecture & State",
+    title: "Architecture & State Management",
+    file: "Architecture",
     items: [
       "Clean Architecture",
       "Feature-First Architecture",
@@ -32,7 +50,8 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Libraries & Tools",
+    title: "Libraries & Tooling",
+    file: "Libraries",
     items: [
       "Dio",
       "dartz",
@@ -62,6 +81,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Integration",
+    file: "Integration",
     items: [
       "REST API",
       "Socket.IO",
@@ -81,6 +101,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Release & Store Management",
+    file: "Release",
     items: [
       "App Store Connect",
       "Google Play Console",
@@ -95,10 +116,12 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Web Development",
+    file: "Web",
     items: ["Vue 3", "Vite", "Bootstrap 5", "GSAP / ScrollTrigger", "WordPress", "Elementor"],
   },
   {
     title: "Cloud & DevOps",
+    file: "Cloud",
     items: [
       "Firebase Auth",
       "Firestore",
@@ -114,6 +137,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Design",
+    file: "Design",
     items: ["Figma", "UI/UX Design", "Wireframing", "Prototyping", "Responsive Web Design"],
   },
 ];

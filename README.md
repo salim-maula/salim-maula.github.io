@@ -1,6 +1,9 @@
 # Salim Maula Hudzaifah — Portfolio
 
-Personal portfolio site. Single-page, statically prerendered, content-driven.
+Personal portfolio built as an Android Studio / JetBrains-style IDE. The whole page is a
+workspace: a project tree on the left, portfolio content opened as files in a code editor,
+a device preview tool window on the right, a terminal at the bottom and a status bar. The
+visual and interaction rules are in [DESIGN.md](DESIGN.md).
 
 ## Stack
 
@@ -25,89 +28,83 @@ folder. If a dev server has already been clobbered, `rm -rf .next` and restart i
 
 All copy lives in `src/data/` — no JSX edits needed for routine updates.
 
-| File | Holds |
-|---|---|
-| `src/data/profile.ts` | Name, role, contact details, availability, summary, hero stats, the four "principles" cards |
-| `src/data/work.ts` | Every project. `featured: true` puts it in the main list; `false` drops it into the "Also built" grid |
-| `src/data/experience.ts` | Job history, newest first |
-| `src/data/skills.ts` | Skill groups, education, certifications, languages |
+| File | Holds | Appears as |
+|---|---|---|
+| `src/data/profile.ts` | Name, role, contact, availability, positioning, SEO copy, metrics, principles | `Welcome.kt`, `About.kt`, `Contact.kt`, `README.md`, Build panel |
+| `src/data/work.ts` | Every project. `file` is its name in the tree; `visual` describes its abstract preview screen | `app/projects/<file>` |
+| `src/data/experience.ts` | Job history, newest first. `file` is the tree name; `end: "Present"` marks the current role | `app/experience/<file>.kt`, Git panel |
+| `src/data/skills.ts` | `primaryStack`, skill groups (`file` = module name), education, certifications, languages | `build.gradle.kts`, `app/skills/<file>.kt`, About.kt background |
+| `src/data/engineering.ts`, `src/data/site.ts` | Capability areas and section labels kept from the previous layout | not rendered by the IDE today |
 
-Adding a new app = one object in `src/data/work.ts`. Store links render automatically from the
-`links` array (`App Store`, `Google Play`, or `Website`).
+The tree itself is derived in `src/ide/files.ts`; adding a project or role adds a file
+automatically. `src/ide/preview.ts` decides what the device preview shows per file.
+
+### Device screens
+
+No real screenshots exist in the repository, so the preview shows **abstract screens**:
+neutral skeleton blocks plus labels taken from the data (channels, warehouse modules,
+workflow steps, stack names). Layouts live in `src/components/device/AppScreen.tsx`. To show a
+real screenshot later, render an `<Image>` inside `DeviceFrame` for that file instead.
 
 ## Design system
 
-Defined once in `src/app/globals.css` under `@theme`, so Tailwind generates the utilities:
+Tokens are defined once in `src/app/globals.css` under `@theme` (JetBrains Dark palette):
 
-- **Surfaces** — warm paper: `canvas` `#faf9f7`, `surface` `#f4f3ee`, `surface-2`, `line`, `line-strong`
-- **Ink** — `ink` `#17171a`, `ink-soft`, `muted`, `faint`
-- **Accent** — a single terracotta `accent` `#c0451b` (plus `accent-bright`, `accent-wash`).
-  One accent only; adding a second is what makes portfolios look noisy.
-- **Type** — Space Grotesk (display) · Inter (body) · JetBrains Mono (the small uppercase labels),
-  all loaded through `next/font/google`
-- **Fluid sizes** — `text-display`, `text-title`, `text-lead` are `clamp()` values, so headings
-  scale with the viewport instead of stepping at breakpoints
+- **Surfaces** — `editor` `#1E1F22`, `sidebar` `#18191C`, `toolbar` `#2B2D30`, `surface`, `hover`,
+  `selected` `#2E436E`, `border` `#323438`, `border-strong`
+- **Text** — `text` `#BCBEC4`, `text-2` `#8B8D91`, `text-3`, `text-bright` `#DFE1E5`
+- **Syntax** — `kw`, `green` (strings), `ann`, `cmt`, `num`, `fn`, `purple` (properties), `blue`, `orange`, `red`
+- **Type** — JetBrains Mono (editor, terminal, status bar) · Inter (panels, prose), via `next/font/google`
 
-Custom utilities: `shell` (page gutter + max width), `eyebrow` (mono section label),
-`display-heading` (tight tracking + leading), `balance` (balanced text wrap).
+Utilities: `code-lines` / `code-line` (CSS-counter line numbers), `doc-prose` (readable KDoc
+body), `ide-btn` / `ide-btn-active`, `panel-title`, `caret`.
 
-## Hover language
+## Interaction
 
-One idea, repeated everywhere, so interaction feels like a system rather than a pile of effects:
-**a terracotta rule wipes in from the left, and the thing you are pointing at leans slightly toward you.**
-
-| Utility | Used on | What happens |
-|---|---|---|
-| `rule-wipe` | Project rows, job rows, cards, cert and language rows | A 1px accent rule grows across the top border over 0.7s |
-| `btn-sweep` | Filled pills (CTA, store links) | An accent panel slides up from below the label; the pill lifts 2px |
-| `btn-outline-sweep` | Outline pills (email, phone) | Surface fills from the left, border darkens to ink |
-| `link-underline` | Desktop nav | Underline grows from the left instead of snapping on |
-
-Direct children of a `btn-sweep` / `btn-outline-sweep` need `relative z-10` so they stay above
-the sweeping panel — text nodes will otherwise be painted over.
-
-Supporting moves, all `group-hover` on the row: titles shift 1–1.5px right and turn accent,
-bullet dots scale up, stat numbers lift and turn accent, tech chips warm from `faint` to `muted`,
-arrows fly out diagonally. Durations sit at 0.3–0.7s on `cubic-bezier(.22, 1, .36, 1)` — long
-enough to read as motion, short enough not to feel laggy.
-
-Everything here is a plain CSS transition, so the single `prefers-reduced-motion` block in
-`globals.css` switches all of it off at once.
+Everything behaves like the IDE it imitates: folders expand, files open as tabs (pinned
+tabs cannot be closed), `// region` blocks fold, clicking a line moves the caret shown in
+the status bar, panes resize by dragging their dividers, ▶ Run replays the build console,
+⌘K / Ctrl+K opens the command palette, and the open file is mirrored into the URL hash so
+`/#/mobile-portfolio/app/projects/Walt.kt` deep-links to a file. Framer Motion drives the
+palette, mobile slide-overs and preview crossfade (150–220 ms); all of it collapses under
+`prefers-reduced-motion`.
 
 ## Structure
 
 ```
 src/
   app/
-    layout.tsx      fonts, metadata, skip link
-    page.tsx        section order
-    globals.css     design tokens + base styles
+    layout.tsx        fonts, metadata, Person JSON-LD, skip link
+    page.tsx          renders <IdeShell />
+    not-found.tsx, sitemap.ts, robots.ts, icon.svg, opengraph-image.tsx
+    globals.css       design tokens + editor utilities
+  ide/
+    files.ts          virtual project tree derived from data
+    preview.ts        file -> device screen spec
   components/
-    SiteHeader      sticky nav, full-screen mobile overlay
-    Hero            name, role, tagline, stat band
-    About           summary + principles grid       (01)
-    Work            featured projects + also-built  (02)
-    ExperienceTimeline                              (03)
-    Skills                                          (04)
-    Credentials     education, certs, languages     (05)
-    Contact                                         (06)
-    SiteFooter
-    Reveal          scroll-in animation wrapper
-    SectionHeading  numbered section header
-    LocalTime       live Jakarta clock
-  data/             all content
-  lib/cn.ts         clsx + tailwind-merge helper
+    ide/
+      IdeShell        state (tabs, folders, panels, cursor), keyboard, hash deep links, layout
+      TopBar, ProjectExplorer, EditorTabs, Editor, StatusBar, MobileNav, Resizer, FileIcon
+      RightPanel      tool strip + Preview / Structure / Inspector / Git / Build
+      BottomPanel     Terminal / Build console / Problems / Logcat
+      CommandPalette  ⌘K search over commands and files
+      code/Code.tsx   Lines, L, tokens, Val, ListOf, Doc, Region, Link
+      files/          one renderer per file kind (Welcome, About, Experience, Project, Skills, Contact, README)
+    device/           DeviceFrame (phone / PDA), AppScreen (abstract layouts)
+    LocalTime         live Jakarta clock
+  data/               all content
+  lib/                cn (clsx + tailwind-merge), site (siteUrl)
 ```
 
 ## Accessibility notes
 
-- Skip-to-content link, visible focus rings, `aria-expanded` on the menu toggle
-- `Reveal` collapses to a plain fade under `prefers-reduced-motion`, and `globals.css`
-  neutralizes every transition — including the whole hover layer — in one rule
-- Hover effects are decoration only; no information is revealed by hover alone, so touch and
-  keyboard users lose nothing. `btn-sweep` also fires on `:focus-visible`
-- External links carry `rel="noreferrer noopener"` and an off-screen "opens in a new tab" note
-- `LocalTime` renders after mount to avoid a server/client hydration mismatch
+- Skip-to-content link, visible focus rings, 44px+ targets on mobile controls
+- Explorer is `role="tree"`, tabs are `role="tablist"`, the palette and slide-overs are
+  `role="dialog"` with Escape to close; the active file carries `aria-current`
+- Device frames are `role="img"` with a label; the abstract screen inside is `aria-hidden`
+- Prose inside KDoc blocks is 14px Inter for readability; syntax colours are decoration only
+- All motion collapses under `prefers-reduced-motion`
+- `LocalTime` renders after mount to avoid a hydration mismatch
 
 ## Deploying
 
@@ -135,9 +132,10 @@ Three things Pages needs that a normal Next build does not give you, all handled
 move it to a project repo (`salim-maula.github.io/portfolio`), add `basePath: "/portfolio"` and
 `assetPrefix` to `next.config.ts` or every asset will 404.
 
-**Trade-off:** static export disables Next's image optimiser, so the portrait ships as one
-309 KB JPEG instead of per-breakpoint WebP/AVIF. Fine for a single image; if more photos get
-added, pre-size them at build time or move to a host that runs Node.
+**Trade-off:** static export disables Next's image optimiser, so images ship as-is. The two
+photos used on the page are therefore pre-sized WebP files (`salim-portrait-environmental.webp`
+81 KB, `workspace-android-studio.webp` 48 KB). The original JPEGs stay in `src/assets/` as
+sources; if you add more photos, pre-size them the same way.
 
 ### Vercel or any Node host
 

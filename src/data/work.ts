@@ -1,7 +1,23 @@
 export type Link = { label: "App Store" | "Google Play" | "Website"; href: string };
 
+/**
+ * Abstract screen rendered inside a device frame. No real screenshots exist in
+ * the repository, so each screen is built from neutral skeleton blocks plus
+ * labels taken verbatim from the project's own summary and highlights.
+ */
+export type ProjectVisual = {
+  device: "phone" | "pda";
+  /** Title shown in the screen's app bar. */
+  screen: string;
+  layout: "inbox" | "scanner" | "workflow" | "clock" | "reader" | "feed" | "dashboard";
+  /** Real labels from the product: channels, modules, steps, modes. */
+  items: string[];
+};
+
 export type Project = {
   slug: string;
+  /** File name shown in the IDE explorer, with extension. */
+  file: string;
   name: string;
   kind: string;
   context: string;
@@ -12,11 +28,13 @@ export type Project = {
   stack: string[];
   links: Link[];
   featured: boolean;
+  visual?: ProjectVisual;
 };
 
 export const projects: Project[] = [
   {
     slug: "k-omni",
+    file: "KOmni.kt",
     name: "K-Omni",
     kind: "Omnichannel Platform",
     context: "PT. Korean Link",
@@ -36,10 +54,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.omnichanel.app",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "Inbox",
+      layout: "inbox",
+      items: ["WhatsApp", "Instagram", "Facebook", "Telegram", "TikTok"],
+    },
     featured: true,
   },
   {
     slug: "walt",
+    file: "Walt.kt",
     name: "WALT",
     kind: "Warehouse Management System",
     context: "PT. Korean Link",
@@ -53,10 +78,17 @@ export const projects: Project[] = [
     ],
     stack: ["Flutter", "MethodChannel", "Zebra DataWedge", "Dio", "SQLite"],
     links: [{ label: "Website", href: "https://walt.kolink.net" }],
+    visual: {
+      device: "pda",
+      screen: "Receive",
+      layout: "scanner",
+      items: ["Receive", "Putaway", "Picking", "Loading", "Stock count", "Transfer"],
+    },
     featured: true,
   },
   {
     slug: "pms",
+    file: "Pms.kt",
     name: "PMS",
     kind: "Product Management System",
     context: "PT. Korean Link",
@@ -70,10 +102,17 @@ export const projects: Project[] = [
     ],
     stack: ["Flutter", "GetX", "Dio", "SQLite", "Digital Signature"],
     links: [],
+    visual: {
+      device: "pda",
+      screen: "Stock count",
+      layout: "workflow",
+      items: ["Draft", "Submit", "Signing", "Complete"],
+    },
     featured: true,
   },
   {
     slug: "ams",
+    file: "Ams.kt",
     name: "AMS",
     kind: "Attendance Management System",
     context: "PT. Korean Link",
@@ -96,10 +135,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.acskolink.ams_mobile_app",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "Clock in",
+      layout: "clock",
+      items: ["QR", "GPS", "PIN", "Biometric"],
+    },
     featured: true,
   },
   {
     slug: "quran-santri",
+    file: "QuranSantri.kt",
     name: "Quran Santri",
     kind: "Quran & Worship App",
     context: "Client project",
@@ -132,10 +178,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.quransantri.app",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "Mushaf",
+      layout: "reader",
+      items: ["Per verse", "Madinah", "Indopak", "Tajweed"],
+    },
     featured: true,
   },
   {
     slug: "nagih",
+    file: "Nagih.kt",
     name: "Nagih",
     kind: "Food Recommendation App",
     context: "Client project",
@@ -164,10 +217,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.tech.nagih",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "For you",
+      layout: "feed",
+      items: ["Restaurants", "Recipes"],
+    },
     featured: true,
   },
   {
     slug: "mana-vue",
+    file: "ManaVue.kt",
     name: "Mana Vue",
     kind: "Behavioral Finance Education",
     context: "Client project",
@@ -197,10 +257,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.mana.vue",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "Dashboard",
+      layout: "dashboard",
+      items: ["Balance", "Spending", "Weekly income", "Heatmap"],
+    },
     featured: true,
   },
   {
     slug: "medical-checker",
+    file: "MedicalChecker.kt",
     name: "Medical Checker",
     kind: "Health Screening App",
     context: "Client project",
@@ -219,10 +286,17 @@ export const projects: Project[] = [
         href: "https://play.google.com/store/apps/details?id=com.stepkom.meds",
       },
     ],
+    visual: {
+      device: "phone",
+      screen: "Symptom checker",
+      layout: "workflow",
+      items: ["Symptom", "Duration", "Severity", "Result"],
+    },
     featured: false,
   },
   {
     slug: "komni-site",
+    file: "KomniSite.vue",
     name: "Komni Marketing Site",
     kind: "Marketing Website",
     context: "PT. Korean Link",
@@ -239,6 +313,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vending-machine",
+    file: "VendingMachine.kt",
     name: "Vending Machine Desktop",
     kind: "Flutter Desktop App",
     context: "Komib.org",
@@ -256,6 +331,7 @@ export const projects: Project[] = [
   },
   {
     slug: "corporate-sites",
+    file: "CorporateSites.md",
     name: "Corporate Websites",
     kind: "WordPress & Elementor",
     context: "PT. Korean Link",

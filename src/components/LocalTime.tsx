@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
 
 /** Jakarta wall-clock time, rendered only after mount to avoid hydration drift. */
-export function LocalTime() {
+export function LocalTime({ withZone = true }: { withZone?: boolean }) {
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,7 +22,8 @@ export function LocalTime() {
 
   return (
     <span className="tabular-nums" suppressHydrationWarning>
-      {time ?? "--:--"} {profile.timezoneLabel}
+      {time ?? "--:--"}
+      {withZone ? ` ${profile.timezoneLabel}` : null}
     </span>
   );
 }

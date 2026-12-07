@@ -1,4 +1,6 @@
 export type Experience = {
+  /** Kotlin-style file name used by the IDE explorer, e.g. `KoreanLink` -> KoreanLink.kt */
+  file: string;
   company: string;
   companyNote?: string;
   role: string;
@@ -13,6 +15,7 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
+    file: "KoreanLink",
     company: "PT. Korean Link",
     companyNote: "Kolink Network Solution",
     role: "Mobile Developer",
@@ -43,6 +46,7 @@ export const experience: Experience[] = [
     ],
   },
   {
+    file: "Teepee",
     company: "Teepee.App",
     companyNote: "Teepee Pty Ltd, Australia",
     role: "Flutter Developer · Part-Time, Remote",
@@ -74,6 +78,7 @@ export const experience: Experience[] = [
     ],
   },
   {
+    file: "Anadana",
     company: "PT. Anadana Kode Nontunai",
     role: "Mobile Developer",
     period: "Jun 2023 — Sep 2023",
@@ -88,6 +93,7 @@ export const experience: Experience[] = [
     stack: ["Flutter", "GetX", "Dio", "Sqflite"],
   },
   {
+    file: "NurulFikri",
     company: "PT. Nurul Fikri Cipta Inovasi",
     role: "Mobile Development Mentor",
     period: "Aug 2022 — Feb 2023",
@@ -102,6 +108,7 @@ export const experience: Experience[] = [
     stack: ["Flutter", "Dart", "Provider", "GetX", "BLoC", "OkHttp"],
   },
   {
+    file: "Besda",
     company: "PT. Besda Jaya Pratama",
     role: "Android Developer",
     period: "Jul 2022 — Aug 2022",
@@ -114,6 +121,7 @@ export const experience: Experience[] = [
     stack: ["Kotlin", "Anko", "Hawk Storage", "OkHttp", "Google Maps API"],
   },
   {
+    file: "IslamicDevNetwork",
     company: "Islamic Development Network",
     role: "Android Instructor",
     period: "Aug 2021 — Jul 2023",
